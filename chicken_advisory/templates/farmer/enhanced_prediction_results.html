@@ -1,0 +1,530 @@
+{% extends "base.html" %}
+
+{% block title %}Enhanced Prediction Results - ChickenAI Advisory System{% endblock %}
+
+{% block content %}
+<div class="prediction-results-container">
+    <div class="results-header">
+        <h1>🐔 Enhanced Farming Prediction Results</h1>
+        <p>Real-time insights powered by weather data and market analysis</p>
+        <div class="prediction-meta">
+            <span class="meta-item">📍 {{ result.production_type.title() }} in {{ result.location }}</span>
+            <span class="meta-item">📅 {{ result.season.title() }} Season</span>
+            <span class="meta-item">💰 ${{ "%.2f"|format(result.capital_input) }} Capital</span>
+        </div>
+    </div>
+
+    <!-- Real-time Weather Insights -->
+    <div class="insight-section weather-section">
+        <div class="section-header">
+            <h2>🌤️ Real-time Weather Analysis</h2>
+            <span class="live-indicator">● LIVE</span>
+        </div>
+        
+        <div class="weather-grid">
+            <div class="weather-card current-weather">
+                <h3>Current Conditions</h3>
+                <div class="weather-main">
+                    <div class="temperature">{{ result.weather_data.current.temperature }}°C</div>
+                    <div class="condition">{{ result.weather_data.current.condition.replace('_', ' ').title() }}</div>
+                </div>
+                <div class="weather-details">
+                    <div class="detail-item">
+                        <span class="label">Humidity:</span>
+                        <span class="value">{{ result.weather_data.current.humidity }}%</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="label">Wind Speed:</span>
+                        <span class="value">{{ result.weather_data.current.wind_speed }} km/h</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="label">Rainfall:</span>
+                        <span class="value">{{ result.weather_data.current.rainfall }} mm</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="weather-card forecast">
+                <h3>7-Day Forecast</h3>
+                <div class="forecast-list">
+                    {% for day in result.weather_data.forecast[:5] %}
+                    <div class="forecast-day">
+                        <span class="date">{{ day.date|truncate(5, True, '') }}</span>
+                        <span class="temp">{{ day.temperature }}°C</span>
+                        <span class="rain">💧 {{ day.rainfall }}mm</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <div class="weather-card summary">
+                <h3>Weather Impact</h3>
+                <div class="impact-items">
+                    <div class="impact-item">
+                        <span class="impact-label">Temperature Stress:</span>
+                        <span class="impact-value">{{ result.weather_data.summary.temperature_stress }}</span>
+                    </div>
+                    <div class="impact-item">
+                        <span class="impact-label">Humidity Stress:</span>
+                        <span class="impact-value">{{ result.weather_data.summary.humidity_stress }}</span>
+                    </div>
+                    <div class="impact-item">
+                        <span class="impact-label">Rainy Days:</span>
+                        <span class="impact-value">{{ result.weather_data.summary.rainy_days }} days expected</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Market Trends Analysis -->
+    <div class="insight-section market-section">
+        <div class="section-header">
+            <h2>📈 Market Trends Analysis</h2>
+            <span class="live-indicator">● LIVE</span>
+        </div>
+        
+        <div class="market-grid">
+            <div class="market-card demand">
+                <h3>Predicted Demand</h3>
+                <div class="demand-main">
+                    <div class="demand-number">{{ "{:,}".format(result.market_trends.predicted_demand) }}</div>
+                    <div class="demand-label">birds needed in market</div>
+                </div>
+                <div class="demand-trend">
+                    {% if result.market_trends.predicted_demand > 4000 %}
+                    <span class="trend-high">🔥 High Demand</span>
+                    {% elif result.market_trends.predicted_demand > 2000 %}
+                    <span class="trend-medium">📊 Moderate Demand</span>
+                    {% else %}
+                    <span class="trend-low">📉 Low Demand</span>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="market-card price">
+                <h3>Price Analysis</h3>
+                <div class="price-main">
+                    <div class="price-current">${{ result.market_trends.current_price }}</div>
+                    <div class="price-trend">
+                        {% if result.market_trends.price_trend == 'increasing' %}
+                        <span class="trend-up">📈 {{ result.market_trends.price_outlook }}</span>
+                        {% elif result.market_trends.price_trend == 'decreasing' %}
+                        <span class="trend-down">📉 {{ result.market_trends.price_outlook }}</span>
+                        {% else %}
+                        <span class="trend-stable">➡️ {{ result.market_trends.price_outlook }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="competition">
+                    <span class="comp-label">Competition:</span>
+                    <span class="comp-value {{ result.market_trends.competition_level }}">{{ result.market_trends.competition_level.title() }}</span>
+                </div>
+            </div>
+            
+            <div class="market-card recommendation">
+                <h3>Market Recommendation</h3>
+                <div class="rec-content">
+                    <div class="rec-main">{{ result.market_trends.recommendation }}</div>
+                    <div class="rec-sentiment">{{ result.market_trends.market_sentiment }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chicken Management Recommendations -->
+    <div class="insight-section management-section">
+        <div class="section-header">
+            <h2>🐓 Chicken Management Recommendations</h2>
+            <span class="ai-indicator">🤖 AI-Generated</span>
+        </div>
+        
+        <div class="recommendations-grid">
+            {% for recommendation in result.management_recommendations %}
+            <div class="recommendation-item">
+                <div class="rec-icon">💡</div>
+                <div class="rec-text">{{ recommendation }}</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Real-time Insights -->
+    <div class="insight-section insights-section">
+        <div class="section-header">
+            <h2>🎯 Real-time Insights</h2>
+            <span class="ai-indicator">🤖 AI Analysis</span>
+        </div>
+        
+        <div class="insights-list">
+            {% for insight in result.real_time_insights %}
+            <div class="insight-item">
+                <div class="insight-icon">🔍</div>
+                <div class="insight-text">{{ insight }}</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Traditional Prediction Results -->
+    <div class="insight-section traditional-section">
+        <div class="section-header">
+            <h2>📊 Production Analysis</h2>
+        </div>
+        
+        <div class="production-grid">
+            <div class="production-card">
+                <h3>Production Planning</h3>
+                <div class="production-stats">
+                    <div class="stat-row">
+                        <span class="stat-label">Recommended Quantity:</span>
+                        <span class="stat-value">{{ result.recommended_quantity }} birds</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Risk Level:</span>
+                        <span class="stat-value risk-{{ result.risk_level }}">{{ result.risk_level.title() }}</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Demand Confidence:</span>
+                        <span class="stat-value">{{ "%.1f"|format(result.demand_confidence * 100) }}%</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="production-card">
+                <h3>Financial Projections</h3>
+                <div class="financial-stats">
+                    <div class="stat-row">
+                        <span class="stat-label">Total Production Cost:</span>
+                        <span class="stat-value">${{ "%.2f"|format(result.total_production_cost) }}</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Projected Revenue:</span>
+                        <span class="stat-value">${{ "%.2f"|format(result.projected_revenue) }}</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Projected Profit:</span>
+                        <span class="stat-value profit-{{ 'positive' if result.projected_profit > 0 else 'negative' }}">
+                            ${{ "%.2f"|format(result.projected_profit) }}
+                        </span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">ROI:</span>
+                        <span class="stat-value">{{ "%.1f"|format(result.roi_percentage) }}%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-section">
+        <div class="action-buttons">
+            <a href="{{ url_for('farmer.batches_create') }}" class="btn btn-primary">
+                🚀 Start Production
+            </a>
+            <a href="{{ url_for('farmer.predictions') }}" class="btn btn-secondary">
+                🔄 New Prediction
+            </a>
+            <button onclick="window.print()" class="btn btn-outline">
+                📄 Print Results
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+.prediction-results-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+.results-header {
+    text-align: center;
+    margin-bottom: 3rem;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 2rem;
+    border-radius: 15px;
+}
+
+.results-header h1 {
+    margin: 0 0 0.5rem 0;
+    font-size: 2.5rem;
+}
+
+.prediction-meta {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin-top: 1rem;
+    flex-wrap: wrap;
+}
+
+.meta-item {
+    background: rgba(255,255,255,0.2);
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-size: 0.9rem;
+}
+
+.insight-section {
+    margin-bottom: 2rem;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    overflow: hidden;
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem;
+    background: #f8f9fa;
+    border-bottom: 2px solid #e9ecef;
+}
+
+.section-header h2 {
+    margin: 0;
+    color: #2c3e50;
+}
+
+.live-indicator {
+    color: #28a745;
+    font-weight: bold;
+    animation: pulse 2s infinite;
+}
+
+.ai-indicator {
+    color: #007bff;
+    font-weight: bold;
+}
+
+@keyframes pulse {
+    0% { opacity: 1; }
+    50% { opacity: 0.5; }
+    100% { opacity: 1; }
+}
+
+.weather-grid, .market-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+    padding: 1.5rem;
+}
+
+.weather-card, .market-card {
+    background: #f8f9fa;
+    border-radius: 10px;
+    padding: 1.5rem;
+    border-left: 4px solid #007bff;
+}
+
+.weather-card h3, .market-card h3 {
+    margin: 0 0 1rem 0;
+    color: #2c3e50;
+}
+
+.weather-main {
+    text-align: center;
+    margin-bottom: 1rem;
+}
+
+.temperature {
+    font-size: 3rem;
+    font-weight: bold;
+    color: #007bff;
+}
+
+.condition {
+    font-size: 1.1rem;
+    color: #6c757d;
+}
+
+.weather-details {
+    display: grid;
+    gap: 0.5rem;
+}
+
+.detail-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.5rem;
+    background: white;
+    border-radius: 5px;
+}
+
+.forecast-list {
+    display: grid;
+    gap: 0.5rem;
+}
+
+.forecast-day {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.5rem;
+    background: white;
+    border-radius: 5px;
+    align-items: center;
+}
+
+.demand-main, .price-main {
+    text-align: center;
+    margin-bottom: 1rem;
+}
+
+.demand-number {
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: #28a745;
+}
+
+.price-current {
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: #007bff;
+}
+
+.trend-high { color: #28a745; }
+.trend-medium { color: #ffc107; }
+.trend-low { color: #dc3545; }
+.trend-up { color: #28a745; }
+.trend-down { color: #dc3545; }
+.trend-stable { color: #6c757d; }
+
+.competition {
+    text-align: center;
+    margin-top: 1rem;
+}
+
+.comp-value.high { color: #dc3545; }
+.comp-value.medium { color: #ffc107; }
+.comp-value.low { color: #28a745; }
+
+.recommendations-grid, .insights-list {
+    padding: 1.5rem;
+    display: grid;
+    gap: 1rem;
+}
+
+.recommendation-item, .insight-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1rem;
+    background: #f8f9fa;
+    border-radius: 8px;
+    border-left: 4px solid #28a745;
+}
+
+.rec-icon, .insight-icon {
+    font-size: 1.5rem;
+    flex-shrink: 0;
+}
+
+.production-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 1.5rem;
+    padding: 1.5rem;
+}
+
+.production-card {
+    background: #f8f9fa;
+    border-radius: 10px;
+    padding: 1.5rem;
+    border-left: 4px solid #6c757d;
+}
+
+.stat-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.stat-row:last-child {
+    border-bottom: none;
+}
+
+.risk-low { color: #28a745; }
+.risk-medium { color: #ffc107; }
+.risk-high { color: #dc3545; }
+
+.profit-positive { color: #28a745; }
+.profit-negative { color: #dc3545; }
+
+.action-section {
+    text-align: center;
+    margin-top: 2rem;
+}
+
+.action-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.btn {
+    padding: 0.75rem 1.5rem;
+    border: none;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: inline-block;
+}
+
+.btn-primary {
+    background: #007bff;
+    color: white;
+}
+
+.btn-primary:hover {
+    background: #0056b3;
+}
+
+.btn-secondary {
+    background: #6c757d;
+    color: white;
+}
+
+.btn-secondary:hover {
+    background: #545b62;
+}
+
+.btn-outline {
+    background: transparent;
+    color: #007bff;
+    border: 2px solid #007bff;
+}
+
+.btn-outline:hover {
+    background: #007bff;
+    color: white;
+}
+
+@media (max-width: 768px) {
+    .prediction-results-container {
+        padding: 1rem;
+    }
+    
+    .weather-grid, .market-grid, .production-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .prediction-meta {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    
+    .action-buttons {
+        flex-direction: column;
+    }
+}
+</style>
+{% endblock %}

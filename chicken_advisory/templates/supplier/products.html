@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Products - ChickenAI Advisory System{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <h1>My Products</h1>
+        <p>Manage your product listings</p>
+        <div class="page-actions">
+            <a href="{{ url_for('supplier.new_product') }}" class="btn btn-primary">Add Product</a>
+        </div>
+    </div>
+    
+    <div class="products-filters">
+        <div class="filter-group">
+            <label for="category_filter">Filter by Category:</label>
+            <select id="category_filter" class="form-control" onchange="filterProducts()">
+                <option value="">All Categories</option>
+                {% for category in categories %}
+                <option value="{{ category.category }}" {{ 'selected' if selected_category == category.category }}>
+                    {{ category.category.title() }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+    
+    {% if products %}
+    <div class="products-grid">
+        {% for product in products %}
+        <div class="product-card" data-category="{{ product.category }}">
+            <div class="product-header">
+                <h3>{{ product.product_name }}</h3>
+                <span class="badge badge-{{ 'success' if product.quantity_available > 0 else 'danger' }}">
+                    {{ 'In Stock' if product.quantity_available > 0 else 'Out of Stock' }}
+                </span>
+            </div>
+            
+            <div class="product-details">
+                <div class="detail-row">
+                    <span class="label">Category:</span>
+                    <span class="value">{{ product.category.title() }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="label">Price:</span>
+                    <span class="value">${{ "%.2f"|format(product.price_per_unit) }}/{{ product.unit }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="label">Available:</span>
+                    <span class="value">{{ product.quantity_available }} {{ product.unit }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="label">Total Value:</span>
+                    <span class="value">${{ "%.2f"|format(product.price_per_unit * product.quantity_available) }}</span>
+                </div>
+            </div>
+            
+            {% if product.description %}
+            <div class="product-description">
+                <p>{{ product.description }}</p>
+            </div>
+            {% endif %}
+            
+            <div class="product-actions">
+                <a href="{{ url_for('supplier.product_detail', product_id=product.id) }}" class="btn btn-sm btn-outline">View Details</a>
+                <a href="{{ url_for('supplier.edit_product', product_id=product.id) }}" class="btn btn-sm btn-outline">Edit</a>
+                
+                {% if product.quantity_available <= 10 and product.quantity_available > 0 %}
+                <span class="stock-warning">Low Stock!</span>
+                {% endif %}
+            </div>
+            
+            <div class="product-footer">
+                <small>Added: {{ product.created_at[0:4] if product.created_at else 'N/A' }}</small>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+            </svg>
+        </div>
+        <h3>No Products Yet</h3>
+        <p>Start by adding your first product to the marketplace</p>
+        <a href="{{ url_for('supplier.new_product') }}" class="btn btn-primary">Add Product</a>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+function filterProducts() {
+    const category = document.getElementById('category_filter').value;
+    const products = document.querySelectorAll('.product-card');
+    
+    products.forEach(product => {
+        if (category === '' || product.dataset.category === category) {
+            product.style.display = 'block';
+        } else {
+            product.style.display = 'none';
+        }
+    });
+}
+</script>
+{% endblock %}

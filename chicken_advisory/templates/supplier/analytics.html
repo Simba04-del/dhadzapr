@@ -1,0 +1,343 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics - Chicken Advisory System{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <h1>Analytics Dashboard</h1>
+        <p>Track your product performance and sales insights</p>
+    </div>
+    
+    <div class="analytics-grid">
+        <!-- Inventory Overview -->
+        <div class="analytics-card">
+            <div class="card-header">
+                <h2>Inventory Overview</h2>
+                <div class="card-icon">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8 4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4m0-10"></path>
+                    </svg>
+                </div>
+            </div>
+            <div class="card-content">
+                <div class="stat-row">
+                    <span class="stat-label">Total Products</span>
+                    <span class="stat-value">{{ products|length }}</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Total Value</span>
+                    <span class="stat-value">${{ "%.2f"|format(products|sum(attribute='quantity_available') * products|sum(attribute='price_per_unit') or 0) }}</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Low Stock Items</span>
+                    <span class="stat-value">{{ low_stock|length }}</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Products by Category -->
+        <div class="analytics-card">
+            <div class="card-header">
+                <h2>Products by Category</h2>
+                <div class="card-icon">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                    </svg>
+                </div>
+            </div>
+            <div class="card-content">
+                <div class="category-list">
+                    {% for category in products_by_category %}
+                    <div class="category-item">
+                        <div class="category-name">{{ category['category'].title() }}</div>
+                        <div class="category-count">{{ category['items']|length }} items</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Top Products -->
+        <div class="analytics-card">
+            <div class="card-header">
+                <h2>Top Products</h2>
+                <div class="card-icon">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0a2 2 0 012 2v6a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                    </svg>
+                </div>
+            </div>
+            <div class="card-content">
+                <div class="product-list">
+                    {% for product in top_products %}
+                    <div class="product-item">
+                        <div class="product-info">
+                            <div class="product-name">{{ product.product_name }}</div>
+                            <div class="product-details">
+                                <span class="product-category">{{ product.category.title() }}</span>
+                                <span class="product-quantity">{{ product.quantity_available }} {{ product.unit }}</span>
+                                <span class="product-price">${{ "%.2f"|format(product.price_per_unit) }}/{{ product.unit }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Low Stock Alert -->
+        {% if out_of_stock %}
+        <div class="analytics-card alert-card">
+            <div class="card-header">
+                <h2>⚠️ Low Stock Alert</h2>
+                <div class="card-icon">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                    </svg>
+                </div>
+            </div>
+            <div class="card-content">
+                <p>The following products are out of stock and need restocking:</p>
+                <div class="out-of-stock-list">
+                    {% for product in out_of_stock %}
+                    <div class="stock-item">
+                        <span class="stock-product">{{ product.product_name }}</span>
+                        <span class="stock-status">Out of Stock</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.page-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 20px;
+}
+
+.page-header {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.page-header h1 {
+    color: var(--text-primary);
+    margin-bottom: 10px;
+}
+
+.page-header p {
+    color: var(--text-secondary);
+}
+
+.analytics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 30px;
+}
+
+.analytics-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    overflow: hidden;
+}
+
+.card-header {
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    color: white;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.card-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    font-weight: 600;
+    margin: 0;
+}
+
+.card-icon {
+    width: 40px;
+    height: 40px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.card-icon svg {
+    width: 24px;
+    height: 24px;
+    color: white;
+}
+
+.card-content {
+    padding: 30px;
+}
+
+.stat-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 15px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.stat-row:last-child {
+    border-bottom: none;
+}
+
+.stat-label {
+    font-weight: 600;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+.stat-value {
+    font-weight: 700;
+    color: var(--text-primary);
+    font-size: 1.1rem;
+}
+
+.category-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.category-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px;
+    background: var(--background-color);
+    border-radius: 8px;
+}
+
+.category-name {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.category-count {
+    background: var(--primary-color);
+    color: white;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.product-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.product-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px;
+    background: var(--background-color);
+    border-radius: 8px;
+    border-left: 4px solid var(--primary-color);
+}
+
+.product-info {
+    flex: 1;
+}
+
+.product-name {
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 5px;
+}
+
+.product-details {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.product-category {
+    background: var(--secondary-color);
+    color: white;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 0.8rem;
+}
+
+.product-quantity {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+.product-price {
+    font-weight: 700;
+    color: var(--primary-color);
+}
+
+.alert-card {
+    border-left: 4px solid var(--danger-color);
+}
+
+.alert-card .card-header {
+    background: var(--danger-color);
+}
+
+.out-of-stock-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.stock-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+    background: var(--background-color);
+    border-radius: 6px;
+}
+
+.stock-product {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.stock-status {
+    background: var(--danger-color);
+    color: white;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+@media (max-width: 768px) {
+    .analytics-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+    
+    .product-details {
+        flex-direction: column;
+        gap: 8px;
+    }
+    
+    .product-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+}
+</style>
+{% endblock %}

@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}My Orders - ChickenAI Advisory System{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <h1>My Orders</h1>
+        <p>Track and manage your chicken orders</p>
+    </div>
+    
+    {% if orders %}
+    <div class="orders-filters">
+        <div class="filter-group">
+            <label for="status_filter">Filter by Status:</label>
+            <select id="status_filter" class="form-control" onchange="filterOrders()">
+                <option value="">All Orders</option>
+                <option value="pending">Pending</option>
+                <option value="accepted">Accepted</option>
+                <option value="declined">Declined</option>
+                <option value="delivered">Delivered</option>
+            </select>
+        </div>
+    </div>
+    
+    <div class="orders-grid">
+        {% for order in orders %}
+        <div class="order-card" data-status="{{ order.status }}">
+            <div class="order-header">
+                <div class="order-info">
+                    <h3>Order #{{ order.id }}</h3>
+                    <p>{{ order.farmer_name }} - {{ order.farmer_location }}</p>
+                </div>
+                <div class="order-status">
+                    <span class="badge badge-{{ order.status }}">{{ order.status.title() }}</span>
+                </div>
+            </div>
+            
+            <div class="order-details">
+                <div class="detail-row">
+                    <span class="label">Product:</span>
+                    <span class="value">{{ order.production_type.title() }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="label">Quantity:</span>
+                    <span class="value">{{ order.quantity }} units</span>
+                </div>
+                <div class="detail-row">
+                    <span class="label">Price per Unit:</span>
+                    <span class="value">${{ "%.2f"|format(order.price_per_unit) }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="label">Total Value:</span>
+                    <span class="value">${{ "%.2f"|format(order.total_price) }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="label">Order Date:</span>
+                    <span class="value">
+                        {{ order.created_at[:10] if order.created_at else 'Not set' }}
+                    </span>
+                </div>
+                <div class="detail-row">
+                    <span class="label">Batch Size:</span>
+                    <span class="value">{{ order.batch_quantity }} birds</span>
+                </div>
+            </div>
+            
+            {% if order.notes %}
+            <div class="order-notes">
+                <p><strong>Notes:</strong> {{ order.notes }}</p>
+            </div>
+            {% endif %}
+            
+            <div class="order-actions">
+                <a href="{{ url_for('buyer.order_detail', order_id=order.id) }}" class="btn btn-outline">View Details</a>
+                
+                {% if order.status == 'pending' %}
+                <form method="POST" action="{{ url_for('buyer.cancel_order', order_id=order.id) }}" class="action-form">
+                    <button type="submit" class="btn btn-danger">Cancel Order</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
+            </svg>
+        </div>
+        <h3>No Orders Yet</h3>
+        <p>You haven't placed any orders yet. Start browsing available batches.</p>
+        <a href="{{ url_for('buyer.batches') }}" class="btn btn-primary">Browse Batches</a>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+function filterOrders() {
+    const status = document.getElementById('status_filter').value;
+    const orders = document.querySelectorAll('.order-card');
+    
+    orders.forEach(order => {
+        if (status === '' || order.dataset.status === status) {
+            order.style.display = 'block';
+        } else {
+            order.style.display = 'none';
+        }
+    });
+}
+</script>
+{% endblock %}

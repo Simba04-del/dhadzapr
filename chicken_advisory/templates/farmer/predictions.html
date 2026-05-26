@@ -1,0 +1,527 @@
+{% extends "base.html" %}
+
+{% block title %}Smart Farming Predictions - ChickenAI Advisory System{% endblock %}
+
+{% block content %}
+<div class="predictions-page">
+    <div class="page-header">
+        <div class="header-content">
+            <h1>Smart Farming Predictions</h1>
+            <p>Get AI-powered insights for optimal chicken farming decisions</p>
+        </div>
+    </div>
+
+    <div class="predictions-container">
+        <!-- Main Form Section -->
+        <div class="main-card">
+            <div class="card-header">
+                <h2>Farming Parameters</h2>
+                <p>Enter your details to receive personalized predictions</p>
+            </div>
+            
+            <form method="POST" action="{{ url_for('farmer.prediction_results') }}" class="prediction-form">
+                <div class="form-grid">
+                    <!-- Production Type -->
+                    <div class="form-section">
+                        <label class="section-title">Production Type</label>
+                        <div class="production-cards">
+                            <div class="type-card">
+                                <input type="radio" name="production_type" value="broiler" id="broiler" required>
+                                <label for="broiler" class="type-card-label">
+                                    <div class="type-icon">Meat</div>
+                                    <div class="type-content">
+                                        <h3>Broiler</h3>
+                                        <p>Fast-growing meat chickens (6-8 weeks)</p>
+                                    </div>
+                                </label>
+                            </div>
+                            <div class="type-card">
+                                <input type="radio" name="production_type" value="layer" id="layer" required>
+                                <label for="layer" class="type-card-label">
+                                    <div class="type-icon">Eggs</div>
+                                    <div class="type-content">
+                                        <h3>Layer</h3>
+                                        <p>Egg-producing chickens (20+ weeks)</p>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Location & Season -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="location" class="form-label">Location</label>
+                            <select id="location" name="location" class="form-control" required>
+                                <option value="">Select Location</option>
+                                <option value="Harare" {{ 'selected' if user.location == 'Harare' }}>Harare</option>
+                                <option value="Seke" {{ 'selected' if user.location == 'Seke' }}>Seke</option>
+                                <option value="Murehwa" {{ 'selected' if user.location == 'Murehwa' }}>Murehwa</option>
+                                <option value="Mutare" {{ 'selected' if user.location == 'Mutare' }}>Mutare</option>
+                                <option value="Gweru" {{ 'selected' if user.location == 'Gweru' }}>Gweru</option>
+                                <option value="Masvingo" {{ 'selected' if user.location == 'Masvingo' }}>Masvingo</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Season</label>
+                            <div class="season-buttons">
+                                <div class="season-btn">
+                                    <input type="radio" name="season" value="summer" id="summer" required>
+                                    <label for="summer" class="season-label">
+                                        <span class="season-icon">Sun</span>
+                                        <span>Summer</span>
+                                    </label>
+                                </div>
+                                <div class="season-btn">
+                                    <input type="radio" name="season" value="winter" id="winter" required>
+                                    <label for="winter" class="season-label">
+                                        <span class="season-icon">Snow</span>
+                                        <span>Winter</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <small class="season-hint">Summer: Oct-Mar | Winter: Apr-Sep</small>
+                        </div>
+                    </div>
+
+                    <!-- Month & Capital -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="month" class="form-label">Planning Month</label>
+                            <select id="month" name="month" class="form-control" required>
+                                <option value="">Select Month</option>
+                                <option value="1">January</option>
+                                <option value="2">February</option>
+                                <option value="3">March</option>
+                                <option value="4">April</option>
+                                <option value="5">May</option>
+                                <option value="6">June</option>
+                                <option value="7">July</option>
+                                <option value="8">August</option>
+                                <option value="9">September</option>
+                                <option value="10">October</option>
+                                <option value="11">November</option>
+                                <option value="12">December</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="capital" class="form-label">Available Capital ($)</label>
+                            <input type="number" id="capital" name="capital" class="form-control" 
+                                   min="100" step="100" value="{{ user.capital or 1000 }}" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary btn-large">
+                        <span class="btn-icon">Generate</span>
+                        Generate AI Prediction
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Information Cards -->
+        <div class="info-grid">
+            <div class="info-card">
+                <div class="info-header">
+                    <div class="info-icon">Chart</div>
+                    <h3>Market Analysis</h3>
+                </div>
+                <p>Predicts customer demand based on historical data, seasonal trends, and location-specific patterns across Zimbabwe.</p>
+            </div>
+
+            <div class="info-card">
+                <div class="info-header">
+                    <div class="info-icon">Money</div>
+                    <h3>Financial Insights</h3>
+                </div>
+                <p>Calculates expected costs, revenue, and profit margins to help you make informed investment decisions.</p>
+            </div>
+
+            <div class="info-card">
+                <div class="info-header">
+                    <div class="info-icon">Tools</div>
+                    <h3>Resource Planning</h3>
+                </div>
+                <p>Provides detailed material requirements, feeding schedules, and operational recommendations.</p>
+            </div>
+
+            <div class="info-card">
+                <div class="info-header">
+                    <div class="info-icon">Warning</div>
+                    <h3>Risk Assessment</h3>
+                </div>
+                <p>Evaluates potential risks and provides strategies to mitigate challenges in your production cycle.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.predictions-page {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+.page-header {
+    text-align: center;
+    margin-bottom: 3rem;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 3rem 2rem;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+}
+
+.header-content h1 {
+    margin: 0 0 0.5rem 0;
+    font-size: 2.5rem;
+    font-weight: 700;
+}
+
+.header-content p {
+    margin: 0;
+    font-size: 1.2rem;
+    opacity: 0.9;
+}
+
+.predictions-container {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 2rem;
+    align-items: start;
+}
+
+.main-card {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    overflow: hidden;
+}
+
+.card-header {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    padding: 2rem;
+    text-align: center;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.card-header h2 {
+    margin: 0 0 0.5rem 0;
+    color: #2c3e50;
+    font-size: 1.5rem;
+}
+
+.card-header p {
+    margin: 0;
+    color: #6c757d;
+    font-size: 1rem;
+}
+
+.prediction-form {
+    padding: 2rem;
+}
+
+.form-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+.form-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.section-title {
+    font-weight: 600;
+    color: #2c3e50;
+    margin-bottom: 0.5rem;
+    font-size: 1.1rem;
+}
+
+.production-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+.type-card {
+    position: relative;
+}
+
+.type-card input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+}
+
+.type-card-label {
+    display: block;
+    border: 2px solid #e9ecef;
+    border-radius: 12px;
+    padding: 1.5rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: white;
+}
+
+.type-card input[type="radio"]:checked + .type-card-label {
+    border-color: #667eea;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.type-card-label:hover {
+    border-color: #667eea;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.type-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+}
+
+.type-content h3 {
+    margin: 0 0 0.5rem 0;
+    color: #2c3e50;
+    font-size: 1.2rem;
+}
+
+.type-content p {
+    margin: 0;
+    color: #6c757d;
+    font-size: 0.9rem;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.form-label {
+    font-weight: 600;
+    color: #2c3e50;
+    font-size: 1rem;
+}
+
+.form-control {
+    padding: 0.75rem 1rem;
+    border: 2px solid #e9ecef;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    background: white;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.season-buttons {
+    display: flex;
+    gap: 1rem;
+}
+
+.season-btn {
+    flex: 1;
+}
+
+.season-label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem;
+    border: 2px solid #e9ecef;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: white;
+}
+
+.season-btn input[type="radio"]:checked + .season-label {
+    border-color: #667eea;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+}
+
+.season-label:hover {
+    border-color: #667eea;
+}
+
+.season-icon {
+    font-size: 1.5rem;
+}
+
+.season-hint {
+    font-size: 0.8rem;
+    color: #6c757d;
+    margin-top: 0.25rem;
+}
+
+.form-actions {
+    padding: 2rem;
+    text-align: center;
+    border-top: 1px solid #e9ecef;
+}
+
+.btn {
+    padding: 1rem 2rem;
+    border: none;
+    border-radius: 8px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+}
+
+.btn-large {
+    padding: 1.25rem 2.5rem;
+    font-size: 1.2rem;
+}
+
+.info-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.info-card {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    transition: transform 0.3s ease;
+}
+
+.info-card:hover {
+    transform: translateY(-4px);
+}
+
+.info-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.info-icon {
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: white;
+    flex-shrink: 0;
+}
+
+.info-header h3 {
+    margin: 0;
+    color: #2c3e50;
+    font-size: 1.1rem;
+}
+
+.info-card p {
+    margin: 0;
+    color: #6c757d;
+    line-height: 1.6;
+    font-size: 0.95rem;
+}
+
+@media (max-width: 1024px) {
+    .predictions-container {
+        grid-template-columns: 1fr;
+    }
+    
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .predictions-page {
+        padding: 1rem;
+    }
+    
+    .production-cards,
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+    
+    .season-buttons {
+        flex-direction: column;
+    }
+    
+    .info-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .header-content h1 {
+        font-size: 2rem;
+    }
+    
+    .page-header {
+        padding: 2rem 1rem;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Auto-select current month
+    const monthSelect = document.getElementById('month');
+    const currentMonth = new Date().getMonth() + 1;
+    monthSelect.value = currentMonth.toString();
+    
+    // Auto-detect season based on month
+    function updateSeason() {
+        const month = parseInt(monthSelect.value);
+        const summerRadio = document.getElementById('summer');
+        const winterRadio = document.getElementById('winter');
+        
+        if (month >= 10 || month <= 3) {
+            summerRadio.checked = true;
+        } else {
+            winterRadio.checked = true;
+        }
+    }
+    
+    monthSelect.addEventListener('change', updateSeason);
+    updateSeason();
+});
+</script>
+{% endblock %}

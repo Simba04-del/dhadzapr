@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Suppliers - ChickenAI Advisory System{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <h1>Verified Suppliers</h1>
+        <p>Connect with trusted suppliers for your farming needs</p>
+    </div>
+    
+    {% if suppliers %}
+    <div class="suppliers-grid">
+        {% for supplier in suppliers %}
+        <div class="supplier-card">
+            <div class="supplier-header">
+                <h3>{{ supplier.full_name }}</h3>
+                <span class="badge badge-primary">Verified Supplier</span>
+            </div>
+            
+            <div class="supplier-details">
+                <div class="detail-row">
+                    <span class="label">Location:</span>
+                    <span class="value">{{ supplier.location }}</span>
+                </div>
+                
+                {% if supplier.phone %}
+                <div class="detail-row">
+                    <span class="label">Phone:</span>
+                    <span class="value">{{ supplier.phone }}</span>
+                </div>
+                {% endif %}
+                
+                <div class="detail-row">
+                    <span class="label">Member Since:</span>
+                    <span class="value">{{ supplier.created_at[:7] if supplier.created_at else 'Unknown' }}</span>
+                </div>
+            </div>
+            
+            <div class="supplier-actions">
+                <button class="btn btn-primary" onclick="showSupplierContact({{ supplier.id }})">View Products</button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+            </svg>
+        </div>
+        <h3>No Suppliers Yet</h3>
+        <p>No suppliers have registered yet.</p>
+        <a href="{{ url_for('storefront') }}" class="btn btn-primary">Browse Marketplace</a>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+// Suppliers data from server
+const suppliersData = {{ suppliers|tojson }};
+
+function showSupplierContact(supplierId) {
+    // Find the supplier data
+    const supplier = suppliersData.find(s => s.id === supplierId);
+    
+    if (supplier) {
+        // Redirect to storefront filtered by this supplier
+        window.location.href = '{{ url_for("storefront") }}?supplier=' + supplierId;
+    }
+}
+</script>
+{% endblock %}

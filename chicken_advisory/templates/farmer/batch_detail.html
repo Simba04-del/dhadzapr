@@ -1,0 +1,498 @@
+{% extends "base.html" %}
+
+{% block title %}Batch Details - ChickenAI Advisory System{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <!-- Batch Header -->
+    <div class="page-header">
+        <div class="header-content">
+            <h1>{{ batch.production_type.title() }} Batch #{{ batch.id }}</h1>
+            <p>Created: {{ batch.created_at }} | Market Date: {{ batch.market_date or 'Not set' }}</p>
+        </div>
+        <div class="header-actions">
+            <span class="badge badge-{{ batch.status }}">{{ batch.status.title() }}</span>
+        </div>
+    </div>
+    
+    <!-- Status Action Buttons -->
+    <div class="status-actions">
+        {% if batch.status == 'active' %}
+        <form action="{{ url_for('farmer.update_batch_status', batch_id=batch.id) }}" method="POST" style="display: inline;">
+            <input type="hidden" name="status" value="ready">
+            <button type="submit" class="btn btn-success">Mark as Ready for Market</button>
+        </form>
+        {% endif %}
+        
+        {% if batch.status == 'ready' %}
+        <form action="{{ url_for('farmer.update_batch_status', batch_id=batch.id) }}" method="POST" style="display: inline;">
+            <input type="hidden" name="status" value="sold">
+            <button type="submit" class="btn btn-primary">Mark as Sold</button>
+        </form>
+        {% endif %}
+    </div>
+    
+    <!-- Batch Overview -->
+    <div class="batch-overview">
+        <div class="overview-grid">
+            <div class="overview-item">
+                <span class="label">Type</span>
+                <span class="value">{{ batch.production_type.title() }}</span>
+            </div>
+            <div class="overview-item">
+                <span class="label">Quantity</span>
+                <span class="value">{{ batch.quantity }} birds</span>
+            </div>
+            <div class="overview-item">
+                <span class="label">Capital</span>
+                <span class="value">${{ "%.2f"|format(batch.capital_allocated) }}</span>
+            </div>
+            <div class="overview-item">
+                <span class="label">Total Feed Used</span>
+                <span class="value">{{ total_feed_used }} kg</span>
+            </div>
+            <div class="overview-item">
+                <span class="label">Current Weight</span>
+                <span class="value">{{ "%.2f"|format(current_estimated_weight) }} kg</span>
+            </div>
+            <div class="overview-item">
+                <span class="label">Mortality Rate</span>
+                <span class="value">{{ "%.1f"|format(mortality_rate) }}%</span>
+            </div>
+        </div>
+        
+        {% if batch.notes %}
+        <div class="batch-notes">
+            <h4>Notes</h4>
+            <p>{{ batch.notes }}</p>
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- Section Tabs -->
+    <div class="section-tabs">
+        <button class="tab-btn active" data-tab="feeding">Feeding Records</button>
+        <button class="tab-btn" data-tab="growth">Growth Records</button>
+        <button class="tab-btn" data-tab="orders">Orders</button>
+    </div>
+    
+    <!-- Tab Content -->
+    <div class="tab-content">
+        <!-- Feeding Records Tab -->
+        <div id="feeding-tab" class="tab-pane active">
+            <div class="tab-header">
+                <h3>Feeding Records</h3>
+                <button class="btn btn-sm btn-primary" onclick="toggleFeedingForm()">Add Feeding Record</button>
+            </div>
+            
+            <!-- Add Feeding Form (Expandable) -->
+            <div id="feeding-form" class="expandable-form" style="display: none;">
+                <form method="POST" action="{{ url_for('farmer.add_feeding_record', batch_id=batch.id) }}">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="age_in_days">Age in Days</label>
+                            <input type="number" name="age_in_days" class="form-input" required min="1">
+                        </div>
+                        <div class="form-group">
+                            <label for="feed_type">Feed Type</label>
+                            <select name="feed_type" class="form-input" required>
+                                <option value="">Select Type</option>
+                                <option value="starter">Starter</option>
+                                <option value="grower">Grower</option>
+                                <option value="finisher">Finisher</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="feed_quantity">Feed Quantity (kg)</label>
+                            <input type="number" step="0.1" name="feed_quantity" class="form-input" required min="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="water_liters">Water (L)</label>
+                            <input type="number" step="0.1" name="water_liters" class="form-input" required min="0">
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Add Record</button>
+                        <button type="button" class="btn btn-outline" onclick="toggleFeedingForm()">Cancel</button>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Feeding Records Table -->
+            {% if feeding_records %}
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Age</th>
+                            <th>Feed Type</th>
+                            <th>Qty (kg)</th>
+                            <th>Water (L)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in feeding_records %}
+                        <tr>
+                            <td>{{ record.created_at }}</td>
+                            <td>{{ record.age_in_days }}</td>
+                            <td>{{ record.feed_type.title() }}</td>
+                            <td>{{ record.feed_quantity_kg }}</td>
+                            <td>{{ record.water_liters }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p>No feeding records yet. Add your first record above.</p>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Growth Records Tab -->
+        <div id="growth-tab" class="tab-pane">
+            <div class="tab-header">
+                <h3>Growth Records</h3>
+                <button class="btn btn-sm btn-primary" onclick="toggleGrowthForm()">Add Growth Record</button>
+            </div>
+            
+            <!-- Add Growth Form (Expandable) -->
+            <div id="growth-form" class="expandable-form" style="display: none;">
+                <form method="POST" action="{{ url_for('farmer.add_growth_record', batch_id=batch.id) }}">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="age_in_days">Age in Days</label>
+                            <input type="number" name="age_in_days" class="form-input" required min="1">
+                        </div>
+                        <div class="form-group">
+                            <label for="average_weight">Avg Weight (kg)</label>
+                            <input type="number" step="0.01" name="average_weight" class="form-input" required min="0">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="sample_size">Sample Size</label>
+                            <input type="number" name="sample_size" class="form-input" required min="1">
+                        </div>
+                        <div class="form-group">
+                            <label for="mortality_count">Mortality Count</label>
+                            <input type="number" name="mortality_count" class="form-input" value="0" min="0">
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Add Record</button>
+                        <button type="button" class="btn btn-outline" onclick="toggleGrowthForm()">Cancel</button>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Growth Chart -->
+            {% if growth_records %}
+            <div class="chart-container">
+                <h4>Growth Progress Chart</h4>
+                <canvas id="growth-chart" width="400" height="200"></canvas>
+            </div>
+            {% endif %}
+            
+            <!-- Growth Records Table -->
+            {% if growth_records %}
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Age</th>
+                            <th>Avg Weight (kg)</th>
+                            <th>Sample Size</th>
+                            <th>Mortality</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in growth_records %}
+                        <tr>
+                            <td>{{ record.created_at }}</td>
+                            <td>{{ record.age_in_days }}</td>
+                            <td>{{ record.average_weight_kg }}</td>
+                            <td>{{ record.sample_size }}</td>
+                            <td>{{ record.mortality_count }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p>No growth records yet. Add your first record above.</p>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Orders Tab -->
+        <div id="orders-tab" class="tab-pane">
+            <div class="tab-header">
+                <h3>Batch Orders</h3>
+            </div>
+            
+            {% if orders %}
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Buyer</th>
+                            <th>Phone</th>
+                            <th>Quantity</th>
+                            <th>Price/Unit</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                        <tr>
+                            <td>{{ order.buyer_name }}</td>
+                            <td>{{ order.buyer_phone }}</td>
+                            <td>{{ order.quantity }}</td>
+                            <td>${{ "%.2f"|format(order.price_per_unit) }}</td>
+                            <td>${{ "%.2f"|format(order.total_price) }}</td>
+                            <td>
+                                <span class="badge badge-{{ order.status }}">{{ order.status.title() }}</span>
+                            </td>
+                            <td>{{ order.created_at }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p>No orders received yet for this batch.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+// Tab functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabPanes = document.querySelectorAll('.tab-pane');
+    
+    tabBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const targetTab = this.getAttribute('data-tab');
+            
+            // Remove active class from all tabs and panes
+            tabBtns.forEach(b => b.classList.remove('active'));
+            tabPanes.forEach(p => p.classList.remove('active'));
+            
+            // Add active class to clicked tab and corresponding pane
+            this.classList.add('active');
+            document.getElementById(targetTab + '-tab').classList.add('active');
+        });
+    });
+    
+    // Growth Chart
+    {% if growth_records %}
+    const ctx = document.getElementById('growth-chart').getContext('2d');
+    const growthData = {{ growth_records|tojson|safe }};
+    
+    // Extract data for chart
+    const ages = growthData.map(r => r.age_in_days);
+    const weights = growthData.map(r => r.average_weight_kg);
+    
+    // Expected weights for broiler
+    const expectedWeights = {
+        7: 0.18, 14: 0.45, 21: 0.85, 28: 1.35, 35: 1.85, 42: 2.30, 49: 2.65
+    };
+    
+    // Generate expected weight line
+    const expectedWeightsData = ages.map(age => {
+        if (age <= 7) return expectedWeights[7] * (age / 7);
+        if (age <= 14) return expectedWeights[7] + (expectedWeights[14] - expectedWeights[7]) * ((age - 7) / 7);
+        if (age <= 21) return expectedWeights[14] + (expectedWeights[21] - expectedWeights[14]) * ((age - 14) / 7);
+        if (age <= 28) return expectedWeights[21] + (expectedWeights[28] - expectedWeights[21]) * ((age - 21) / 7);
+        if (age <= 35) return expectedWeights[28] + (expectedWeights[35] - expectedWeights[28]) * ((age - 28) / 7);
+        if (age <= 42) return expectedWeights[35] + (expectedWeights[42] - expectedWeights[35]) * ((age - 35) / 7);
+        if (age <= 49) return expectedWeights[42] + (expectedWeights[49] - expectedWeights[42]) * ((age - 42) / 7);
+        return expectedWeights[49];
+    });
+    
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: ages,
+            datasets: [
+                {
+                    label: 'Actual Weight',
+                    data: weights,
+                    borderColor: 'rgb(27, 67, 50)',
+                    backgroundColor: 'rgba(27, 67, 50, 0.1)',
+                    tension: 0.1
+                },
+                {
+                    label: 'Expected Weight',
+                    data: expectedWeightsData,
+                    borderColor: 'rgb(212, 160, 23)',
+                    backgroundColor: 'rgba(212, 160, 23, 0.1)',
+                    borderDash: [5, 5],
+                    tension: 0.1
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                title: {
+                    display: true,
+                    text: 'Growth Progress vs Expected'
+                },
+                legend: {
+                    display: true
+                }
+            },
+            scales: {
+                x: {
+                    title: {
+                        display: true,
+                        text: 'Age (Days)'
+                    }
+                },
+                y: {
+                    title: {
+                        display: true,
+                        text: 'Weight (kg)'
+                    }
+                }
+            }
+        }
+    });
+    {% endif %}
+});
+
+// Form toggle functions
+function toggleFeedingForm() {
+    const form = document.getElementById('feeding-form');
+    form.style.display = form.style.display === 'none' ? 'block' : 'none';
+}
+
+function toggleGrowthForm() {
+    const form = document.getElementById('growth-form');
+    form.style.display = form.style.display === 'none' ? 'block' : 'none';
+}
+</script>
+
+<style>
+.section-tabs {
+    display: flex;
+    border-bottom: 2px solid var(--border);
+    margin: 2rem 0 1rem 0;
+}
+
+.tab-btn {
+    background: none;
+    border: none;
+    padding: 1rem 1.5rem;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all 0.3s ease;
+    font-weight: 500;
+}
+
+.tab-btn.active {
+    border-bottom-color: var(--primary);
+    color: var(--primary);
+}
+
+.tab-btn:hover {
+    border-bottom-color: var(--primary-light);
+}
+
+.tab-content {
+    margin-top: 1rem;
+}
+
+.tab-pane {
+    display: none;
+}
+
+.tab-pane.active {
+    display: block;
+}
+
+.tab-header {
+    display: flex;
+    justify-content: between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.expandable-form {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.chart-container {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.overview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin: 1.5rem 0;
+}
+
+.overview-item {
+    display: flex;
+    justify-content: between;
+    padding: 0.75rem;
+    background: var(--bg);
+    border-radius: var(--radius);
+}
+
+.overview-item .label {
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+.overview-item .value {
+    font-weight: 600;
+    color: var(--primary);
+}
+
+.status-actions {
+    display: flex;
+    gap: 1rem;
+    margin: 1rem 0;
+}
+
+.batch-notes {
+    background: var(--bg);
+    border-left: 4px solid var(--accent);
+    padding: 1rem;
+    margin: 1rem 0;
+    border-radius: var(--radius);
+}
+
+.batch-notes h4 {
+    margin: 0 0 0.5rem 0;
+    color: var(--accent);
+}
+</style>
+{% endblock %}

@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}Batches - ChickenAI Advisory System{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <h1>Production Batches</h1>
+        <p>Manage your chicken production batches</p>
+        <div class="page-actions">
+            <a href="{{ url_for('farmer.create_batch') }}" class="btn btn-primary">Create New Batch</a>
+        </div>
+    </div>
+    
+    {% if batches %}
+    <!-- Filter Tabs -->
+    <div class="filter-tabs">
+        <button class="filter-tab active" data-filter="all">All</button>
+        <button class="filter-tab" data-filter="active">Active</button>
+        <button class="filter-tab" data-filter="ready">Ready</button>
+        <button class="filter-tab" data-filter="sold">Sold</button>
+    </div>
+    
+    <!-- Batches Table -->
+    <div class="table-container">
+        <table class="data-table" id="batches-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Type</th>
+                    <th>Quantity</th>
+                    <th>Status</th>
+                    <th>Market Date</th>
+                    <th>Capital</th>
+                    <th>Orders</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for batch in batches %}
+                <tr data-status="{{ batch.status }}">
+                    <td>#{{ batch.id }}</td>
+                    <td>{{ batch.production_type.title() }}</td>
+                    <td>{{ batch.quantity }}</td>
+                    <td>
+                        <span class="badge badge-{{ batch.status }}">
+                            {% if batch.status == 'active' %}
+                            <span style="color: #0066cc;">●</span> Active
+                            {% elif batch.status == 'ready' %}
+                            <span style="color: #28a745;">●</span> Ready
+                            {% elif batch.status == 'sold' %}
+                            <span style="color: #6c757d;">●</span> Sold
+                            {% endif %}
+                        </span>
+                    </td>
+                    <td>{{ batch.market_date or 'Not set' }}</td>
+                    <td>${{ "%.2f"|format(batch.capital_allocated) }}</td>
+                    <td>{{ batch.order_count or 0 }}</td>
+                    <td>{{ batch.created_at }}</td>
+                    <td>
+                        <div class="btn-group">
+                            <a href="{{ url_for('farmer.batch_detail', batch_id=batch.id) }}" class="btn btn-sm btn-outline">View Details</a>
+                            
+                            {% if batch.status == 'active' %}
+                            <form action="{{ url_for('farmer.update_batch_status', batch_id=batch.id) }}" method="POST" style="display: inline;">
+                                <input type="hidden" name="status" value="ready">
+                                <button type="submit" class="btn btn-sm btn-success">Mark Ready</button>
+                            </form>
+                            {% endif %}
+                            
+                            {% if batch.status != 'sold' %}
+                            <form action="{{ url_for('farmer.delete_batch', batch_id=batch.id) }}" method="POST" style="display: inline;" 
+                                  onsubmit="return confirm('Are you sure you want to delete this batch?')">
+                                <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="64" height="64">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+            </svg>
+        </div>
+        <h3>No Batches Yet</h3>
+        <p>Start by creating your first production batch to track your chicken farming operations.</p>
+        <a href="{{ url_for('farmer.create_batch') }}" class="btn btn-primary">Create Your First Batch</a>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+// Filter functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const filterTabs = document.querySelectorAll('.filter-tab');
+    const tableRows = document.querySelectorAll('#batches-table tbody tr');
+    
+    filterTabs.forEach(tab => {
+        tab.addEventListener('click', function() {
+            // Remove active class from all tabs
+            filterTabs.forEach(t => t.classList.remove('active'));
+            // Add active class to clicked tab
+            this.classList.add('active');
+            
+            const filter = this.getAttribute('data-filter');
+            
+            // Filter table rows
+            tableRows.forEach(row => {
+                if (filter === 'all') {
+                    row.style.display = '';
+                } else {
+                    const status = row.getAttribute('data-status');
+                    row.style.display = status === filter ? '' : 'none';
+                }
+            });
+        });
+    });
+});
+</script>
+{% endblock %}

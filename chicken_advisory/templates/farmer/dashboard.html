@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+
+{% block title %}Farmer Dashboard - ChickenAI Advisory System{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <h1>Farmer Dashboard</h1>
+        <p class="dashboard-subtitle">Welcome back, {{ user.full_name }}! Here's an overview of your farm operations.</p>
+    </div>
+    
+    <!-- Statistics Cards -->
+    <div class="stats-grid">
+        <div class="stat-card stat-primary">
+            <div class="stat-icon">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                </svg>
+            </div>
+            <div class="stat-content">
+                <h3>{{ stats.active_batches }}</h3>
+                <p>Active Batches</p>
+            </div>
+        </div>
+        
+        <div class="stat-card stat-success">
+            <div class="stat-icon">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+            </div>
+            <div class="stat-content">
+                <h3>{{ stats.ready_batches }}</h3>
+                <p>Ready for Market</p>
+            </div>
+        </div>
+        
+        <div class="stat-card stat-accent">
+            <div class="stat-icon">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                </svg>
+            </div>
+            <div class="stat-content">
+                <h3>{{ stats.pending_orders }}</h3>
+                <p>Pending Orders</p>
+            </div>
+        </div>
+        
+        <div class="stat-card stat-info">
+            <div class="stat-icon">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+            </div>
+            <div class="stat-content">
+                <h3>${{ "%.2f"|format(stats.total_revenue) }}</h3>
+                <p>Total Revenue</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Actions -->
+    <div class="quick-actions">
+        <h2>Quick Actions</h2>
+        <div class="actions-grid">
+            <a href="{{ url_for('farmer.create_batch') }}" class="action-card">
+                <div class="action-icon">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                    </svg>
+                </div>
+                <h3>Create New Batch</h3>
+                <p>Start a new chicken production batch</p>
+            </a>
+            <a href="{{ url_for('farmer.predictions') }}" class="action-card">
+                <div class="action-icon">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                    </svg>
+                </div>
+                <h3>Get AI Prediction</h3>
+                <p>Get demand forecasts and recommendations</p>
+            </a>
+            <a href="{{ url_for('farmer.batches') }}" class="action-card">
+                <div class="action-icon">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                    </svg>
+                </div>
+                <h3>View All Batches</h3>
+                <p>Manage your production batches</p>
+            </a>
+            <a href="{{ url_for('farmer.orders') }}" class="action-card">
+                <div class="action-icon">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                    </svg>
+                </div>
+                <h3>Manage Orders</h3>
+                <p>Review and respond to orders</p>
+            </a>
+        </div>
+    </div>
+    
+    <!-- Dashboard Content -->
+    <div class="dashboard-content">
+        <!-- Recent Batches Section -->
+        <div class="content-section">
+            <div class="section-header">
+                <h2>Recent Batches</h2>
+                <a href="{{ url_for('farmer.batches') }}" class="btn btn-sm btn-outline">View All</a>
+            </div>
+            <div class="table-container">
+                {% if recent_batches %}
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Production Type</th>
+                            <th>Quantity</th>
+                            <th>Status</th>
+                            <th>Market Date</th>
+                            <th>Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for batch in recent_batches %}
+                        <tr>
+                            <td>#{{ batch.id }}</td>
+                            <td>{{ batch.production_type.title() }}</td>
+                            <td>{{ batch.quantity }}</td>
+                            <td><span class="badge badge-{{ batch.status }}">{{ batch.status.title() }}</span></td>
+                            <td>{{ batch.market_date or 'Not set' }}</td>
+                            <td>{{ batch.created_at }}</td>
+                            <td>
+                                <a href="{{ url_for('farmer.batch_detail', batch_id=batch.id) }}" class="btn btn-sm btn-outline">View</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="empty-state">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="48" height="48">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                    </svg>
+                    <p>No batches yet. <a href="{{ url_for('farmer.create_batch') }}">Create your first batch</a> to get started.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Pending Orders Section -->
+        <div class="content-section">
+            <div class="section-header">
+                <h2>Pending Orders</h2>
+                <a href="{{ url_for('farmer.orders') }}" class="btn btn-sm btn-outline">View All</a>
+            </div>
+            <div class="table-container">
+                {% if pending_orders %}
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Order #</th>
+                            <th>Buyer</th>
+                            <th>Quantity</th>
+                            <th>Price/Unit</th>
+                            <th>Total</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in pending_orders %}
+                        <tr>
+                            <td>#{{ order.id }}</td>
+                            <td>{{ order.buyer_name }}</td>
+                            <td>{{ order.quantity }}</td>
+                            <td>${{ "%.2f"|format(order.price_per_unit) }}</td>
+                            <td>${{ "%.2f"|format(order.total_price) }}</td>
+                            <td>{{ order.created_at }}</td>
+                            <td>
+                                <div class="btn-group">
+                                    <form action="{{ url_for('farmer.order_action', order_id=order.id, action='accept') }}" method="POST" style="display: inline;">
+                                        <button type="submit" class="btn btn-sm btn-success">Accept</button>
+                                    </form>
+                                    <form action="{{ url_for('farmer.order_action', order_id=order.id, action='decline') }}" method="POST" style="display: inline;">
+                                        <button type="submit" class="btn btn-sm btn-danger">Decline</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="empty-state">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="48" height="48">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                    </svg>
+                    <p>No pending orders at the moment.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

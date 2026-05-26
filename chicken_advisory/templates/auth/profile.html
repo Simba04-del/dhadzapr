@@ -1,0 +1,537 @@
+{% extends "base.html" %}
+
+{% block title %}Profile - ChickenAI Advisory System{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+    <div class="profile-header">
+        <h1>My Profile</h1>
+        <p>Manage your account information and settings</p>
+    </div>
+    
+    <div class="profile-layout">
+        <!-- Profile Information -->
+        <div class="profile-section">
+            <div class="section-header">
+                <h2>Profile Information</h2>
+                <p>Update your personal details and account information</p>
+            </div>
+            
+            <form method="POST" class="profile-form">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="full_name">Full Name</label>
+                        <input type="text" id="full_name" name="full_name" class="form-control" 
+                               value="{{ form_data.full_name or user.full_name }}" required>
+                        {% if errors.full_name %}
+                        <div class="error-message">{{ errors.full_name }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" name="email" class="form-control" 
+                               value="{{ user.email }}" readonly disabled>
+                        <small class="form-text">Email cannot be changed</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="phone">Phone Number</label>
+                        <input type="tel" id="phone" name="phone" class="form-control" 
+                               value="{{ form_data.phone or user.phone or '' }}" placeholder="Enter your phone number">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="role">Account Type</label>
+                        <input type="text" id="role" name="role" class="form-control" 
+                               value="{{ user.role.title() }}" readonly disabled>
+                        <small class="form-text">Role cannot be changed</small>
+                    </div>
+                    
+                    <div class="form-group" id="location-group">
+                        <label for="location">Location</label>
+                        <select id="location" name="location" class="form-control">
+                            <option value="">-- Select Location --</option>
+                            <option value="Harare" {{ 'selected' if (form_data.location or user.location) == 'Harare' }}>Harare</option>
+                            <option value="Seke" {{ 'selected' if (form_data.location or user.location) == 'Seke' }}>Seke</option>
+                            <option value="Murehwa" {{ 'selected' if (form_data.location or user.location) == 'Murehwa' }}>Murehwa</option>
+                        </select>
+                        {% if errors.location %}
+                        <div class="error-message">{{ errors.location }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-group" id="capital-group">
+                        <label for="capital">Available Capital (USD)</label>
+                        <input type="number" id="capital" name="capital" class="form-control" 
+                               value="{{ form_data.capital or user.capital or 0 }}" min="0" step="0.01">
+                        <small class="form-text">Enter the amount you can invest in chicken production</small>
+                    </div>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                    <button type="button" class="btn btn-outline" onclick="resetForm()">Reset</button>
+                </div>
+            </form>
+        </div>
+        
+        <!-- Password Change -->
+        <div class="profile-section">
+            <div class="section-header">
+                <h2>Change Password</h2>
+                <p>Update your password to keep your account secure</p>
+            </div>
+            
+            <form method="POST" class="password-form">
+                <div class="form-group">
+                    <label for="current_password">Current Password</label>
+                    <div class="password-input">
+                        <input type="password" id="current_password" name="current_password" class="form-control" 
+                               placeholder="Enter your current password">
+                        <button type="button" class="password-toggle" onclick="togglePassword('current_password')">
+                            <svg class="eye-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    {% if errors.current_password %}
+                    <div class="error-message">{{ errors.current_password }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label for="new_password">New Password</label>
+                    <div class="password-input">
+                        <input type="password" id="new_password" name="new_password" class="form-control" 
+                               placeholder="Enter your new password" minlength="8">
+                        <button type="button" class="password-toggle" onclick="togglePassword('new_password')">
+                            <svg class="eye-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    {% if errors.new_password %}
+                    <div class="error-message">{{ errors.new_password }}</div>
+                    {% endif %}
+                    <small class="form-text">Password must be at least 8 characters long</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="confirm_new_password">Confirm New Password</label>
+                    <div class="password-input">
+                        <input type="password" id="confirm_new_password" name="confirm_new_password" class="form-control" 
+                               placeholder="Confirm your new password" minlength="8">
+                        <button type="button" class="password-toggle" onclick="togglePassword('confirm_new_password')">
+                            <svg class="eye-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    {% if errors.confirm_new_password %}
+                    <div class="error-message">{{ errors.confirm_new_password }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Update Password</button>
+                    <button type="button" class="btn btn-outline" onclick="clearPasswordForm()">Clear</button>
+                </div>
+            </form>
+        </div>
+        
+        <!-- Account Statistics -->
+        <div class="profile-section">
+            <div class="section-header">
+                <h2>Account Statistics</h2>
+                <p>Your activity summary on ChickenAI</p>
+            </div>
+            
+            <div class="stats-grid">
+                {% if user.role == 'farmer' %}
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <h3>{{ stats.batches_count or 0 }}</h3>
+                        <p>Total Batches</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <h3>{{ stats.active_batches or 0 }}</h3>
+                        <p>Active Batches</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <h3>{{ stats.total_orders or 0 }}</h3>
+                        <p>Total Orders</p>
+                    </div>
+                </div>
+                
+                {% elif user.role == 'buyer' %}
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <h3>{{ stats.orders_count or 0 }}</h3>
+                        <p>Total Orders</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <h3>{{ stats.pending_orders or 0 }}</h3>
+                        <p>Pending Orders</p>
+                    </div>
+                </div>
+                
+                {% elif user.role == 'supplier' %}
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <h3>{{ stats.products_count or 0 }}</h3>
+                        <p>Total Products</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <h3>{{ stats.active_products or 0 }}</h3>
+                        <p>In Stock</p>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <h3>{{ user.created_at[:4] if user.created_at else 'N/A' }}</h3>
+                        <p>Member Since</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Password toggle functionality
+function togglePassword(fieldId) {
+    const field = document.getElementById(fieldId);
+    const button = field.nextElementSibling;
+    const icon = button.querySelector('.eye-icon');
+    
+    if (field.type === 'password') {
+        field.type = 'text';
+        icon.innerHTML = `
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path>
+        `;
+    } else {
+        field.type = 'password';
+        icon.innerHTML = `
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+        `;
+    }
+}
+
+// Reset form function
+function resetForm() {
+    if (confirm('Are you sure you want to reset the form? All unsaved changes will be lost.')) {
+        document.querySelector('.profile-form').reset();
+    }
+}
+
+// Clear password form
+function clearPasswordForm() {
+    document.querySelector('.password-form').reset();
+}
+
+// Show/hide farmer-specific fields based on role
+document.addEventListener('DOMContentLoaded', function() {
+    const role = '{{ user.role }}';
+    const locationGroup = document.getElementById('location-group');
+    const capitalGroup = document.getElementById('capital-group');
+    
+    if (role !== 'farmer') {
+        locationGroup.style.display = 'none';
+        capitalGroup.style.display = 'none';
+    }
+});
+</script>
+
+<style>
+/* Profile-specific styles */
+.profile-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: var(--spacing-xl) var(--spacing-md);
+}
+
+.profile-header {
+    margin-bottom: var(--spacing-xl);
+}
+
+.profile-header h1 {
+    color: var(--primary-color);
+    margin-bottom: var(--spacing-sm);
+}
+
+.profile-header p {
+    color: var(--text-secondary);
+    margin-bottom: 0;
+}
+
+.profile-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--spacing-xl);
+}
+
+.profile-section {
+    background-color: var(--card-background);
+    border-radius: var(--border-radius-lg);
+    box-shadow: var(--shadow-md);
+    padding: var(--spacing-xl);
+}
+
+.section-header {
+    margin-bottom: var(--spacing-xl);
+    padding-bottom: var(--spacing-md);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.section-header h2 {
+    color: var(--primary-color);
+    margin-bottom: var(--spacing-sm);
+}
+
+.section-header p {
+    color: var(--text-secondary);
+    margin-bottom: 0;
+}
+
+.profile-form {
+    margin-bottom: 0;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: var(--spacing-lg);
+    margin-bottom: var(--spacing-xl);
+}
+
+.form-group {
+    margin-bottom: 0;
+}
+
+.form-group label {
+    display: block;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: var(--spacing-sm);
+}
+
+.form-group .form-control {
+    width: 100%;
+    padding: 0.75rem;
+    border: 2px solid var(--border-color);
+    border-radius: var(--border-radius-md);
+    font-size: 1rem;
+    font-family: var(--font-body);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-group .form-control:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(27, 67, 50, 0.1);
+}
+
+.form-group .form-control:disabled {
+    background-color: var(--background-color);
+    color: var(--text-secondary);
+    cursor: not-allowed;
+}
+
+.form-text {
+    display: block;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    margin-top: var(--spacing-xs);
+}
+
+.password-input {
+    position: relative;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 8px;
+    color: var(--text-secondary);
+    border-radius: var(--border-radius-sm);
+    transition: all 0.2s ease;
+}
+
+.password-toggle:hover {
+    color: var(--primary-color);
+    background-color: rgba(27, 67, 50, 0.05);
+}
+
+.eye-icon {
+    width: 20px;
+    height: 20px;
+}
+
+.form-actions {
+    display: flex;
+    gap: var(--spacing-md);
+    justify-content: flex-end;
+    padding-top: var(--spacing-lg);
+    border-top: 1px solid var(--border-color);
+}
+
+.password-form {
+    margin-bottom: 0;
+}
+
+.password-form .form-actions {
+    border-top: none;
+    padding-top: var(--spacing-lg);
+}
+
+.error-message {
+    color: var(--danger-color);
+    font-size: 0.875rem;
+    margin-top: var(--spacing-xs);
+}
+
+/* Statistics */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--spacing-lg);
+}
+
+.stat-card {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    padding: var(--spacing-lg);
+    background-color: var(--background-color);
+    border-radius: var(--border-radius-md);
+    border: 1px solid var(--border-color);
+}
+
+.stat-icon {
+    width: 50px;
+    height: 50px;
+    background-color: var(--primary-color);
+    color: white;
+    border-radius: var(--border-radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.stat-content h3 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: var(--spacing-xs);
+    color: var(--primary-color);
+}
+
+.stat-content p {
+    color: var(--text-secondary);
+    margin-bottom: 0;
+    font-size: 0.875rem;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .profile-container {
+        padding: var(--spacing-lg) var(--spacing-sm);
+    }
+    
+    .profile-section {
+        padding: var(--spacing-lg);
+    }
+    
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .form-actions {
+        flex-direction: column;
+    }
+    
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 480px) {
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .stat-card {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .stat-icon {
+        margin-bottom: var(--spacing-sm);
+    }
+}
+</style>
+{% endblock %}

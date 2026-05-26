@@ -1,0 +1,642 @@
+{% extends "base.html" %}
+
+{% block title %}Register - ChickenAI Advisory System{% endblock %}
+
+{% block head %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body {
+    font-family: 'Inter', sans-serif;
+    background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
+    min-height: 100vh;
+}
+
+.main-content {
+    margin-top: 70px;
+    min-height: auto;
+    padding-bottom: 2rem;
+}
+
+.register-container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+.register-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    align-items: start;
+}
+
+.register-card {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+    padding: 2.5rem;
+}
+
+.register-header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.register-header h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #1a1a1a;
+    margin-bottom: 0.5rem;
+}
+
+.register-header p {
+    color: #666;
+    font-size: 0.95rem;
+}
+
+.role-selection {
+    margin-bottom: 2rem;
+}
+
+.role-label {
+    display: block;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 1rem;
+    font-size: 0.95rem;
+}
+
+.role-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+}
+
+.role-card {
+    border: 2px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 1rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    background: white;
+}
+
+.role-card:hover {
+    border-color: #1B4332;
+    background: #f8f9fa;
+}
+
+.role-card.selected {
+    border-color: #1B4332;
+    background: #1B4332;
+    color: white;
+}
+
+.role-card.selected h3,
+.role-card.selected p {
+    color: white;
+}
+
+.role-card.selected .role-icon {
+    color: white;
+}
+
+.role-icon {
+    width: 40px;
+    height: 40px;
+    margin: 0 auto 0.75rem;
+    color: #1B4332;
+}
+
+.role-card h3 {
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: #333;
+}
+
+.role-card p {
+    font-size: 0.75rem;
+    color: #666;
+    margin: 0;
+    line-height: 1.4;
+}
+
+.form-section {
+    margin-bottom: 2rem;
+}
+
+.form-section h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    color: #333;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid #e5e7eb;
+}
+
+.form-group {
+    margin-bottom: 1.25rem;
+}
+
+.form-group label {
+    display: block;
+    font-weight: 500;
+    color: #333;
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.form-control {
+    width: 100%;
+    padding: 0.875rem 1rem;
+    border: 2px solid #e5e7eb;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    transition: all 0.2s ease;
+    background: white;
+    color: #333;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: #1B4332;
+    box-shadow: 0 0 0 3px rgba(27, 67, 50, 0.1);
+}
+
+.form-control:hover {
+    border-color: #d1d5db;
+}
+
+.password-input {
+    position: relative;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 8px;
+    color: #666;
+}
+
+.password-toggle:hover {
+    color: #1B4332;
+}
+
+.eye-icon {
+    width: 20px;
+    height: 20px;
+}
+
+.btn {
+    padding: 0.875rem 1.75rem;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.btn-primary {
+    background: #1B4332;
+    color: white;
+}
+
+.btn-primary:hover {
+    background: #2D6A4F;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(27, 67, 50, 0.3);
+}
+
+.btn-full {
+    width: 100%;
+}
+
+.register-info-section {
+    display: flex;
+    align-items: center;
+}
+
+.info-panel {
+    background: linear-gradient(135deg, #1B4332 0%, #2D6A4F 100%);
+    color: white;
+    border-radius: 20px;
+    padding: 2.5rem;
+    height: 100%;
+    box-shadow: 0 4px 24px rgba(27, 67, 50, 0.2);
+}
+
+.info-content h2 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+}
+
+.benefits-list {
+    margin-bottom: 2rem;
+}
+
+.benefit-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.benefit-icon {
+    width: 40px;
+    height: 40px;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.benefit-item h4 {
+    color: white;
+    margin-bottom: 0.25rem;
+    font-weight: 600;
+    font-size: 1rem;
+}
+
+.benefit-item p {
+    color: rgba(255, 255, 255, 0.85);
+    margin: 0;
+    line-height: 1.5;
+    font-size: 0.9rem;
+}
+
+.error-message {
+    color: #dc2626;
+    font-size: 0.875rem;
+    margin-top: 0.5rem;
+    padding: 0.75rem;
+    background: #fef2f2;
+    border-radius: 8px;
+    border-left: 3px solid #dc2626;
+}
+
+.register-footer {
+    text-align: center;
+    padding-top: 1.5rem;
+    border-top: 1px solid #e5e7eb;
+    margin-top: 1.5rem;
+}
+
+.register-footer p {
+    color: #666;
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+.register-footer a {
+    color: #1B4332;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.register-footer a:hover {
+    text-decoration: underline;
+}
+
+.form-text {
+    display: block;
+    margin-top: 0.5rem;
+    font-size: 0.8rem;
+    color: #666;
+}
+
+@media (max-width: 968px) {
+    .register-layout {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+    }
+
+    .register-info-section {
+        order: -1;
+    }
+
+    .role-cards {
+        grid-template-columns: 1fr;
+    }
+
+    .register-card {
+        padding: 2rem;
+    }
+
+    .info-panel {
+        padding: 2rem;
+    }
+
+    .register-container {
+        padding: 1.5rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .register-container {
+        padding: 1rem;
+    }
+
+    .register-card {
+        padding: 1.5rem;
+    }
+
+    .register-header h1 {
+        font-size: 1.5rem;
+    }
+
+    .info-panel {
+        padding: 1.5rem;
+    }
+
+    .info-content h2 {
+        font-size: 1.5rem;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="register-container">
+    <div class="register-layout">
+        <!-- Left Column - Registration Form -->
+        <div class="register-form-section">
+            <div class="register-card">
+                <div class="register-header">
+                    <h1>Create Your Account</h1>
+                    <p>Join our community of Zimbabwean chicken farmers and buyers</p>
+                </div>
+                
+                <form method="POST" class="register-form">
+                    <!-- Role Selection Cards -->
+                    <div class="role-selection">
+                        <label class="role-label">Choose your account type:</label>
+                        <div class="role-cards">
+                            <div class="role-card" data-role="farmer" onclick="selectRole('farmer')">
+                                <div class="role-icon">
+                                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                                    </svg>
+                                </div>
+                                <h3>Farmer</h3>
+                                <p>Manage your chicken production and get AI forecasts</p>
+                                <input type="radio" name="role" value="farmer" style="display: none;" {{ 'checked' if form_data.role == 'farmer' }}>
+                            </div>
+                            
+                            <div class="role-card" data-role="buyer" onclick="selectRole('buyer')">
+                                <div class="role-icon">
+                                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                                    </svg>
+                                </div>
+                                <h3>Buyer</h3>
+                                <p>Browse and purchase chicken produce from local farmers</p>
+                                <input type="radio" name="role" value="buyer" style="display: none;" {{ 'checked' if form_data.role == 'buyer' }}>
+                            </div>
+                            
+                            <div class="role-card" data-role="supplier" onclick="selectRole('supplier')">
+                                <div class="role-icon">
+                                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                                    </svg>
+                                </div>
+                                <h3>Supplier</h3>
+                                <p>List your agricultural supplies for farmers</p>
+                                <input type="radio" name="role" value="supplier" style="display: none;" {{ 'checked' if form_data.role == 'supplier' }}>
+                            </div>
+                        </div>
+                        {% if errors.role %}
+                        <div class="error-message">{{ errors.role }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Personal Information -->
+                    <div class="form-section">
+                        <h3>Personal Information</h3>
+                        
+                        <div class="form-group">
+                            <label for="full_name">Full Name</label>
+                            <input type="text" id="full_name" name="full_name" class="form-control" 
+                                   value="{{ form_data.full_name or '' }}" required>
+                            {% if errors.full_name %}
+                            <div class="error-message">{{ errors.full_name }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="email">Email Address</label>
+                            <input type="email" id="email" name="email" class="form-control" 
+                                   value="{{ form_data.email or '' }}" required>
+                            {% if errors.email %}
+                            <div class="error-message">{{ errors.email }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="phone">Phone Number</label>
+                            <input type="tel" id="phone" name="phone" class="form-control" 
+                                   value="{{ form_data.phone or '' }}">
+                        </div>
+                        
+                        <div class="form-group" id="location-group" style="display: none;">
+                            <label for="location">Location</label>
+                            <select id="location" name="location" class="form-control">
+                                <option value="">-- Select Location --</option>
+                                <option value="Harare" {{ 'selected' if form_data.location == 'Harare' }}>Harare</option>
+                                <option value="Seke" {{ 'selected' if form_data.location == 'Seke' }}>Seke</option>
+                                <option value="Murehwa" {{ 'selected' if form_data.location == 'Murehwa' }}>Murehwa</option>
+                                <option value="Mutare" {{ 'selected' if form_data.location == 'Mutare' }}>Mutare</option>
+                                <option value="Gweru" {{ 'selected' if form_data.location == 'Gweru' }}>Gweru</option>
+                                <option value="Masvingo" {{ 'selected' if form_data.location == 'Masvingo' }}>Masvingo</option>
+                            </select>
+                            {% if errors.location %}
+                            <div class="error-message">{{ errors.location }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <!-- Security -->
+                    <div class="form-section">
+                        <h3>Security</h3>
+                        
+                        <div class="form-group">
+                            <label for="password">Password</label>
+                            <div class="password-input">
+                                <input type="password" id="password" name="password" class="form-control" 
+                                       value="{{ form_data.password or '' }}" required minlength="8">
+                                <button type="button" class="password-toggle" onclick="togglePassword('password')">
+                                    <svg class="eye-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                            {% if errors.password %}
+                            <div class="error-message">{{ errors.password }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="confirm_password">Confirm Password</label>
+                            <div class="password-input">
+                                <input type="password" id="confirm_password" name="confirm_password" class="form-control" 
+                                       value="{{ form_data.confirm_password or '' }}" required minlength="8">
+                                <button type="button" class="password-toggle" onclick="togglePassword('confirm_password')">
+                                    <svg class="eye-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                            {% if errors.confirm_password %}
+                            <div class="error-message">{{ errors.confirm_password }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <!-- Farmer-specific fields -->
+                    <div class="form-section" id="farmer-fields" style="display: none;">
+                        <h3>Farm Information</h3>
+                        
+                        <div class="form-group">
+                            <label for="capital">Available Capital (USD)</label>
+                            <input type="number" id="capital" name="capital" class="form-control" 
+                                   value="{{ form_data.capital or '' }}" min="0" step="0.01">
+                            <small class="form-text">Enter the amount you can invest in chicken production</small>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+                </form>
+                
+                <div class="register-footer">
+                    <p>Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a></p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Right Column - Info Panel -->
+        <div class="register-info-section">
+            <div class="info-panel">
+                <div class="info-content">
+                    <h2>Why Join ChickenAI?</h2>
+                    
+                    <div class="benefits-list">
+                        <div class="benefit-item">
+                            <div class="benefit-icon">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                                </svg>
+                            </div>
+                            <h4>AI-Powered Insights</h4>
+                            <p>Get accurate demand forecasts and production recommendations powered by machine learning</p>
+                        </div>
+                        
+                        <div class="benefit-item">
+                            <div class="benefit-icon">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                                </svg>
+                            </div>
+                            <h4>Market Connection</h4>
+                            <p>Connect directly with buyers and suppliers in your local community</p>
+                        </div>
+                        
+                        <div class="benefit-item">
+                            <div class="benefit-icon">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </div>
+                            <h4>Profit Optimization</h4>
+                            <p>Maximize your returns with data-driven decisions and risk management</p>
+                        </div>
+                        
+                        <div class="benefit-item">
+                            <div class="benefit-icon">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                                </svg>
+                            </div>
+                            <h4>Secure Platform</h4>
+                            <p>Safe transactions and verified suppliers for peace of mind</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Role selection functionality
+function selectRole(role) {
+    // Remove selected class from all cards
+    document.querySelectorAll('.role-card').forEach(card => {
+        card.classList.remove('selected');
+    });
+    
+    // Add selected class to clicked card
+    const selectedCard = document.querySelector(`[data-role="${role}"]`);
+    selectedCard.classList.add('selected');
+    
+    // Check the hidden radio input
+    selectedCard.querySelector('input[type="radio"]').checked = true;
+    
+    // Show/hide farmer-specific fields
+    const locationGroup = document.getElementById('location-group');
+    const farmerFields = document.getElementById('farmer-fields');
+    
+    if (role === 'farmer') {
+        locationGroup.style.display = 'block';
+        farmerFields.style.display = 'block';
+    } else {
+        locationGroup.style.display = 'none';
+        farmerFields.style.display = 'none';
+    }
+}
+
+// Password toggle functionality
+function togglePassword(fieldId) {
+    const field = document.getElementById(fieldId);
+    const button = field.nextElementSibling;
+    const icon = button.querySelector('.eye-icon');
+    
+    if (field.type === 'password') {
+        field.type = 'text';
+        icon.innerHTML = `
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path>
+        `;
+    } else {
+        field.type = 'password';
+        icon.innerHTML = `
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+        `;
+    }
+}
+
+// Pre-select role if form data exists
+document.addEventListener('DOMContentLoaded', function() {
+    const selectedRole = '{{ form_data.role or "" }}';
+    if (selectedRole) {
+        selectRole(selectedRole);
+    }
+});
+</script>
+{% endblock %}
